@@ -52,7 +52,7 @@ extra-doc-files:    CHANGELOG.md
 -- extra-source-files:
 
 common warnings
-    ghc-options: -Wall
+    ghc-options: -Wall -threaded
 
 executable wasd
     -- Import common warning flags.
@@ -62,16 +62,17 @@ executable wasd
     main-is:          Main.hs
 
     -- Modules included in this executable, other than Main.
-    -- other-modules:
+    other-modules:
+    		      Buffer,
+		      Utils
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:
 
     -- Other library packages from which modules are imported.
     build-depends:    base ^>=4.18.3.0,
-                      ansi-terminal >= 1.1.5 && < 1.2,
-                      ansi-terminal-types >= 1.1.3 && < 1.2,
-                      colour >= 2.3.6 && < 2.4
+                      vty >= 6.5 && < 6.6,
+		      vty-crossplatform >= 0.5.0 && < 0.6,
 
 
     -- Directories containing source files.

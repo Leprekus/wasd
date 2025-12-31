@@ -6,12 +6,29 @@ import System.IO (
     stdin, 
     BufferMode( NoBuffering )
     )
-import System.Console.ANSI (clearScreen)
 
+import Utils (isBackSpace, dropLast )
+import Graphics.Vty.CrossPlatform (mkVty)
+import Graphics.Vty.Config (defaultConfig)
+
+
+-- IDEA:
+-- turn file editing into an extension
+-- abstract away buffers and other 'building blocks' into an API
+-- so editor becomes modular
+-- TODO:
+-- implement internal:
+-- [] buffer
+-- [] events
+-- [] actions
+-- implement API:
+-- [] tab
+-- [] extensions
 
 -- App's domain (the state the app must keep track of)
-data Domain = Domain String
-    deriving (Show)
+type Domain = String
+domainInit :: Domain
+domainInit = ""
 -- User Generated events (actions)
 data Event = 
       EventKeyPress Char
@@ -25,19 +42,14 @@ getEvent c =
         '2' -> [EventSave] 
         _  ->  [EventKeyPress c]
 
-isBackSpace :: Char -> Bool
-isBackSpace = (== '\DEL') 
-
-dropTail :: [a] -> [a]
-dropTail a = take (length a - 1) a
 
 dispatch :: Domain -> [Event] -> Domain
 dispatch d [] = d
-dispatch (Domain d) [EventKeyPress c]
-    | isBackSpace c = Domain (dropTail d)
-    | otherwise     = Domain (d ++ [c])
-dispatch _ [EventExit] = Domain "Exiting..."
-dispatch _ [EventSave] = Domain "Saving..."
+dispatch d [EventKeyPress c]
+    | isBackSpace c    = dropLast d
+    | otherwise        = d ++ [c]
+dispatch _ [EventExit] = "Exiting..."
+dispatch _ [EventSave] = "Saving..."
 dispatch d _ = d
 
 -- Event Loop
@@ -45,7 +57,7 @@ loop :: Domain -> IO b
 loop d = 
     do 
         
-        clearScreen
+        -- clearScreen
         print d
 
         c <- hGetChar stdin
@@ -57,8 +69,12 @@ loop d =
 main :: IO ()
 main = 
     do
+        vty <- mkVty defaultConfig 
+
         hSetBuffering stdin NoBuffering
         hSetEcho stdin False
-        loop (Domain "")
+
+        let d = domainInit
+        loop d
     --run (Domain "") [] 
 

@@ -10,26 +10,6 @@
   (major1) == 0 && (major2) <  1 || \
   (major1) == 0 && (major2) == 1 && (minor) <= 0)
 #endif /* MIN_VERSION_wasd */
-/* package ansi-terminal-1.1.5 */
-#ifndef VERSION_ansi_terminal
-#define VERSION_ansi_terminal "1.1.5"
-#endif /* VERSION_ansi_terminal */
-#ifndef MIN_VERSION_ansi_terminal
-#define MIN_VERSION_ansi_terminal(major1,major2,minor) (\
-  (major1) <  1 || \
-  (major1) == 1 && (major2) <  1 || \
-  (major1) == 1 && (major2) == 1 && (minor) <= 5)
-#endif /* MIN_VERSION_ansi_terminal */
-/* package ansi-terminal-types-1.1.3 */
-#ifndef VERSION_ansi_terminal_types
-#define VERSION_ansi_terminal_types "1.1.3"
-#endif /* VERSION_ansi_terminal_types */
-#ifndef MIN_VERSION_ansi_terminal_types
-#define MIN_VERSION_ansi_terminal_types(major1,major2,minor) (\
-  (major1) <  1 || \
-  (major1) == 1 && (major2) <  1 || \
-  (major1) == 1 && (major2) == 1 && (minor) <= 3)
-#endif /* MIN_VERSION_ansi_terminal_types */
 /* package base-4.18.3.0 */
 #ifndef VERSION_base
 #define VERSION_base "4.18.3.0"
@@ -40,16 +20,26 @@
   (major1) == 4 && (major2) <  18 || \
   (major1) == 4 && (major2) == 18 && (minor) <= 3)
 #endif /* MIN_VERSION_base */
-/* package colour-2.3.6 */
-#ifndef VERSION_colour
-#define VERSION_colour "2.3.6"
-#endif /* VERSION_colour */
-#ifndef MIN_VERSION_colour
-#define MIN_VERSION_colour(major1,major2,minor) (\
-  (major1) <  2 || \
-  (major1) == 2 && (major2) <  3 || \
-  (major1) == 2 && (major2) == 3 && (minor) <= 6)
-#endif /* MIN_VERSION_colour */
+/* package vty-6.5 */
+#ifndef VERSION_vty
+#define VERSION_vty "6.5"
+#endif /* VERSION_vty */
+#ifndef MIN_VERSION_vty
+#define MIN_VERSION_vty(major1,major2,minor) (\
+  (major1) <  6 || \
+  (major1) == 6 && (major2) <  5 || \
+  (major1) == 6 && (major2) == 5 && (minor) <= 0)
+#endif /* MIN_VERSION_vty */
+/* package vty-crossplatform-0.5.0.0 */
+#ifndef VERSION_vty_crossplatform
+#define VERSION_vty_crossplatform "0.5.0.0"
+#endif /* VERSION_vty_crossplatform */
+#ifndef MIN_VERSION_vty_crossplatform
+#define MIN_VERSION_vty_crossplatform(major1,major2,minor) (\
+  (major1) <  0 || \
+  (major1) == 0 && (major2) <  5 || \
+  (major1) == 0 && (major2) == 5 && (minor) <= 0)
+#endif /* MIN_VERSION_vty_crossplatform */
 
 /* tool gcc-13 */
 #ifndef TOOL_VERSION_gcc
