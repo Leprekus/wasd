@@ -8,9 +8,10 @@ import System.IO (
     )
 
 import Utils (isBackSpace, dropLast )
-import Graphics.Vty.CrossPlatform (mkVty)
-import Graphics.Vty.Config (defaultConfig)
+import Control.Monad (forM_)
+import Graphics.Vty.CrossPlatform( mkVty )
 
+import qualified Graphics.Vty as V
 
 -- IDEA:
 -- turn file editing into an extension
@@ -26,55 +27,77 @@ import Graphics.Vty.Config (defaultConfig)
 -- [] extensions
 
 -- App's domain (the state the app must keep track of)
-type Domain = String
+data Domain = Domain {
+    text :: String,
+    quit :: Bool,
+    img  :: V.Image
+}
+
 domainInit :: Domain
-domainInit = ""
+domainInit = Domain { 
+    text = "", 
+    quit = False,
+    img  = V.emptyImage
+}
+
 -- User Generated events (actions)
-data Event = 
-      EventKeyPress Char
-    | EventSave
-    | EventExit
 -- Domain update function (mutate state wrt to an event, action handlers)
-getEvent :: Char -> [Event] 
-getEvent c =
-    case c of
-        '1' -> [EventExit] 
-        '2' -> [EventSave] 
-        _  ->  [EventKeyPress c]
-
-
-dispatch :: Domain -> [Event] -> Domain
-dispatch d [] = d
-dispatch d [EventKeyPress c]
-    | isBackSpace c    = dropLast d
-    | otherwise        = d ++ [c]
-dispatch _ [EventExit] = "Exiting..."
-dispatch _ [EventSave] = "Saving..."
-dispatch d _ = d
-
 -- Event Loop
-loop :: Domain -> IO b
-loop d = 
+
+eventCtrl :: V.Event -> Maybe Char
+eventCtrl (V.EvKey (V.KChar c) [V.MCtrl]) = Just c 
+eventCtrl _ = Nothing
+
+eventKeyPress :: V.Event -> Maybe Char
+eventKeyPress (V.EvKey (V.KChar c) []) = Just c
+eventKeyPress _ = Nothing
+
+dispatch :: Domain -> V.Event -> Domain
+dispatch d e
+    | Just 'q' <- eventCtrl e = d { quit = True }
+    | Just c <- eventKeyPress e = d { text = text d ++ [c] }
+    | otherwise = d { quit = False }
+
+loop :: Domain -> V.Vty -> IO b
+loop d v = 
     do 
-        
-        -- clearScreen
-        print d
 
-        c <- hGetChar stdin
-        let event = getEvent c
-        let d' = dispatch d event
-
-        loop d'
+        e <- V.nextEvent v
+        let d' = dispatch d e
+        let img' = renderText (text d)
+        let outPic = V.picForImage img'
+        V.update v outPic
+        loop d' v
 
 main :: IO ()
 main = 
     do
-        vty <- mkVty defaultConfig 
-
-        hSetBuffering stdin NoBuffering
-        hSetEcho stdin False
-
-        let d = domainInit
-        loop d
+        let d = domainInit 
+        v <- mkVty V.defaultConfig
+        _ <- loop d v
+        V.shutdown v
     --run (Domain "") [] 
+
+
+data Buffer = Buffer {
+    w     :: Int,
+    h     :: Int,
+    title :: String
+}
+
+bufferInit :: V.Vty -> String -> IO Buffer
+bufferInit v s = do
+    (w', h') <- V.displayBounds $ V.outputIface v
+    let b = Buffer{ w = w', h = h', title = s }
+    return b
+    
+tokenize :: String -> (Char -> Bool) -> [String]
+tokenize [] _ = []
+tokenize s p = case dropWhile p s of
+    "" -> []
+    s' -> w : tokenize s'' p
+        where (w, s'') = break p s'
+renderText :: String -> V.Image
+renderText s =
+  V.vertCat [ V.string V.defAttr line | line <- tokenize s (=='\n') ]
 

@@ -62,9 +62,7 @@ executable wasd
     main-is:          Main.hs
 
     -- Modules included in this executable, other than Main.
-    other-modules:
-    		      Buffer,
-		      Utils
+    other-modules:    Utils
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:
@@ -73,7 +71,6 @@ executable wasd
     build-depends:    base ^>=4.18.3.0,
                       vty >= 6.5 && < 6.6,
 		      vty-crossplatform >= 0.5.0 && < 0.6,
-
 
     -- Directories containing source files.
     hs-source-dirs:   app
