@@ -8,7 +8,7 @@ import System.IO (
     )
 
 import Utils (isBackSpace, dropLast )
-import Control.Monad (forM_)
+import Control.Monad (forM_, unless)
 import Graphics.Vty.CrossPlatform( mkVty )
 
 import qualified Graphics.Vty as V
@@ -52,22 +52,37 @@ eventKeyPress :: V.Event -> Maybe Char
 eventKeyPress (V.EvKey (V.KChar c) []) = Just c
 eventKeyPress _ = Nothing
 
+eventBackspace :: V.Event -> Bool
+eventBackspace = (==V.EvKey V.KBS [])
+
 dispatch :: Domain -> V.Event -> Domain
 dispatch d e
-    | Just 'q' <- eventCtrl e = d { quit = True }
-    | Just c <- eventKeyPress e = d { text = text d ++ [c] }
-    | otherwise = d { quit = False }
+    | Just 'q'    <- eventCtrl e     = d { quit = True }
+    | Just c      <- eventKeyPress e = d { text = text d ++ [c] }
+    | eventBackspace e  = d { text = dropLast $ text d }
+    | otherwise = d{ text = text d ++ show e }
+    -- | otherwise   = d { quit = False }
 
-loop :: Domain -> V.Vty -> IO b
+
+
+eventCtrl' :: V.Event -> Bool
+eventCtrl' = (==V.EvKey (V.KChar _) [V.MCtrl])
+eventKeyPress' :: V.Event -> Bool
+eventKeyPress' = (==V.EvKey (V.KChar _) [])
+handle :: Domain -> V.Event -> Domain
+handle d e
+    | eventCtrl' e = dispatchCtrl e
+    | otherwise   = d
+loop :: Domain -> V.Vty -> IO ()
 loop d v = 
     do 
 
         e <- V.nextEvent v
         let d' = dispatch d e
-        let img' = renderText (text d)
+        let img' = renderText (text d')
         let outPic = V.picForImage img'
         V.update v outPic
-        loop d' v
+        unless (quit d) $ loop d' v
 
 main :: IO ()
 main = 
